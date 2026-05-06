@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان القوائم المالية - تكاليف | تقييم الصحة المالية للشركات</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            min-height: 100vh;
+            color: #1e3a3a;
+            padding: 20px;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .company-badge {
+            background: rgba(82, 183, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid #52b788;
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+            background-color: #f8faf8;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-bottom: 2px solid #52b788;
+        }
+        
+        .btn-custom {
+            background: #52b788;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid #1e4a3b;
+        }
+        
+        .btn-custom:hover {
+            background: #2d6a4e;
+            transform: scale(1.05);
+            color: white;
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.4);
+        }
+        
+        .btn-excel {
+            background: #1e4a3b;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-excel:hover {
+            background: #2d6a4e;
+            color: white;
+        }
+        
+        .btn-pdf {
+            background: #4a6b5a;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-pdf:hover {
+            background: #1e4a3b;
+            color: white;
+        }
+        
+        .form-label {
+            color: #2d6a4e;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e4f2e4;
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #52b788;
+            box-shadow: 0 0 0 0.2rem rgba(82, 183, 136, 0.25);
+        }
+        
+        .data-entry-section {
+            background: #f0f7f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid #52b788;
+        }
+        
+        .client-info-card {
+            background: linear-gradient(135deg, #f8faf8 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid #52b788;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .client-info-title {
+            color: #1e4a3b;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .client-info-title i {
+            color: #52b788;
+            margin-left: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .currency-badge {
+            background: #52b788;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .info-text {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        
+        .required-field::after {
+            content: "*";
+            color: #dc3545;
+            margin-right: 4px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 50px 50px 0 0;
+            border-top: 3px solid #52b788;
+        }
+        
+        .footer-links {
+            color: #e4f2e4;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links:hover {
+            color: #52b788;
+            padding-right: 5px;
+        }
+        
+        .contact-item {
+            margin-bottom: 10px;
+            color: #e4f2e4;
+        }
+        
+        .contact-item i {
+            color: #52b788;
+            margin-left: 10px;
+            width: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(82, 183, 136, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            color: #52b788;
+            transition: all 0.3s ease;
+            border: 1px solid #52b788;
+        }
+        
+        .social-icon:hover {
+            background: #52b788;
+            color: #0e3b2c;
+            transform: translateY(-3px);
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #52b788;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            border-radius: 50px;
+            padding: 0.5rem;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            color: white !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs-custom .nav-link i {
+            color: white;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: #1e4a3b !important;
+            background: #52b788;
+            border: 2px solid white;
+        }
+        
+        .nav-tabs-custom .nav-link.active i {
+            color: #1e4a3b;
+        }
+        
+        .preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #52b788;
+            margin-bottom: 1.5rem;
+        }
+        
+        .preview-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed #e4f2e4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .preview-label {
+            font-weight: 600;
+            color: #1e4a3b;
+            width: 45%;
+        }
+        
+        .preview-value {
+            color: #2d6a4e;
+            width: 55%;
+            text-align: left;
+        }
+        
+        .year-item {
+            background: #f8faf8;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e4f2e4;
+        }
+        
+        /* PDF Export Container */
+        #pdf-export-container {
+            position: fixed;
+            top: -99999px;
+            left: -99999px;
+            width: 800px;
+            background: white;
+            z-index: 9999;
+            padding: 30px;
+            opacity: 0;
+            pointer-events: none;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .pdf-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            direction: rtl;
+        }
+        
+        .pdf-cover {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            border: 4px solid #52b788;
+            text-align: center;
+        }
+        
+        .pdf-section-title {
+            color: #1e4a3b;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 11px;
+            border: 1px solid #52b788;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .pdf-table th {
+            background: #1e4a3b;
+            color: white;
+            padding: 8px 6px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 11px;
+        }
+        
+        .pdf-table td {
+            padding: 6px;
+            border: 1px solid #e4f2e4;
+            text-align: center;
+            font-size: 10px;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            border-radius: 15px;
+            border: 2px solid #52b788;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header text-center no-print">
+        <div class="container">
+            <span class="company-badge mb-3">تكاليف | حلول أعمال ذكية</span>
+            <h1 class="display-4 fw-bold mt-3" style="color: white;">
+                <i class="fas fa-chart-line me-3"></i>
+                استبيان القوائم المالية
+            </h1>
+            <p class="lead" style="color: white;">خدمة تقييم الصحة المالية للشركات - جمع بيانات الميزانية العمومية، قائمة الدخل، وقائمة التدفقات النقدية</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom nav-fill" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="data-entry-tab" data-bs-toggle="tab" data-bs-target="#dataEntry" type="button" role="tab">
+                    <i class="fas fa-edit me-2"></i> استبيان المعلومات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview" type="button" role="tab">
+                    <i class="fas fa-eye me-2"></i> معاينة التقرير
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Tab 1: Data Entry - مختصر بسبب طول الكود -->
+            <div class="tab-pane fade show active" id="dataEntry" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-database me-2"></i> استبيان القوائم المالية
+                    </div>
+                    <div class="card-body">
+                        <!-- بيانات الشركة -->
+                        <div class="client-info-card">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-building"></i> بيانات الشركة</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم الشركة</label><input type="text" class="form-control" id="companyName" placeholder="أدخل اسم الشركة"></div>
+                                    <div class="mb-3"><label class="form-label">النشاط الرئيسي</label><input type="text" class="form-control" id="businessActivity" placeholder="مثال: تجارة التجزئة"></div>
+                                    <div class="mb-3"><label class="form-label">السجل التجاري</label><input type="text" class="form-control" id="commercialRegister" placeholder="رقم السجل التجاري"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="client-info-title"><i class="fas fa-address-card"></i> بيانات التواصل</div>
+                                    <div class="mb-3"><label class="form-label required-field">اسم جهة الاتصال</label><input type="text" class="form-control" id="contactPerson" placeholder="أدخل اسم المسؤول"></div>
+                                    <div class="mb-3"><label class="form-label required-field">رقم الهاتف</label><input type="tel" class="form-control" id="clientPhone" placeholder="أدخل رقم الهاتف"></div>
+                                    <div class="mb-3"><label class="form-label required-field">البريد الإلكتروني</label><input type="email" class="form-control" id="clientEmail" placeholder="example@company.com"></div>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">العملة المستخدمة</label><select class="form-select" id="currencySelect"><option value="EGP" selected>🇪🇬 جنيه مصري (EGP)</option><option value="SAR">🇸🇦 ريال سعودي (SAR)</option><option value="AED">🇦🇪 درهم إماراتي (AED)</option><option value="USD">🇺🇸 دولار أمريكي (USD)</option></select></div></div>
+                                <div class="col-md-4"><div class="mb-3"><label class="form-label">تاريخ التعبئة</label><input type="date" class="form-control" id="submissionDate" value="2026-03-24"></div></div>
+                                <div class="col-md-4"><div class="currency-badge mt-4" id="currencyDisplay"><i class="fas fa-money-bill-wave me-2"></i>العملة: جنيه مصري</div></div>
+                            </div>
+                        </div>
+
+                        <!-- الفترة المالية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-calendar-alt me-2"></i> القسم الأول: الفترة المالية</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">آخر سنة مالية منتهية</label><input type="text" class="form-control" id="lastFiscalYear" placeholder="مثال: 2025"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد السنوات المطلوب تحليلها</label><select class="form-select" id="yearsCount"><option value="3">3 سنوات</option><option value="4">4 سنوات</option><option value="5" selected>5 سنوات</option></select></div></div>
+                            </div>
+                        </div>
+
+                        <!-- الميزانية العمومية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-balance-scale me-2"></i> القسم الثاني: الميزانية العمومية</h4>
+                            <div id="balanceSheetsContainer"></div>
+                            <button class="btn btn-custom btn-sm mt-2" onclick="addYear()"><i class="fas fa-plus-circle me-1"></i> إضافة سنة مالية</button>
+                        </div>
+
+                        <!-- قائمة الدخل -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i> القسم الثالث: قائمة الدخل</h4>
+                            <div id="incomeStatementsContainer"></div>
+                        </div>
+
+                        <!-- التدفقات النقدية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-money-bill-wave me-2"></i> القسم الرابع: قائمة التدفقات النقدية</h4>
+                            <div id="cashflowsContainer"></div>
+                        </div>
+
+                        <!-- معلومات إضافية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i> القسم الخامس: معلومات إضافية</h4>
+                            <div class="row">
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد الموظفين</label><input type="text" class="form-control" id="employeeCount" placeholder="عدد الموظفين"></div></div>
+                                <div class="col-md-6"><div class="mb-3"><label class="form-label">عدد الفروع</label><input type="text" class="form-control" id="branchCount" placeholder="عدد الفروع"></div></div>
+                                <div class="col-md-12"><div class="mb-3"><label class="form-label">معلومات إضافية</label><textarea class="form-control" id="additionalInfo" rows="3" placeholder="معلومات إضافية"></textarea></div></div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button class="btn btn-custom btn-lg" onclick="refreshPreview()"><i class="fas fa-sync-alt me-2"></i> تحديث المعاينة</button>
+                            <button class="btn btn-custom btn-lg mx-2" onclick="resetForm()"><i class="fas fa-undo me-2"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Preview -->
+            <div class="tab-pane fade" id="preview" role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-file-alt me-2"></i> معاينة تقرير القوائم المالية</div>
+                    <div class="card-body" id="previewContent"></div>
+                </div>
+                <div class="text-center mb-4 no-print">
+                    <button class="btn btn-excel btn-lg mx-2" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i> تصدير (Excel)</button>
+                    <button class="btn btn-pdf btn-lg mx-2" onclick="exportToPDF(event)"><i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)</button>
+                    <button class="btn btn-custom btn-lg mx-2" onclick="window.print()"><i class="fas fa-print me-2"></i> طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;">تكاليف - حلول أعمال ذكية</h5><p style="color: #e4f2e4;">نقدم خدمات تقييم الصحة المالية للشركات.</p></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-address-card me-2"></i>معلومات الاتصال</h5><div class="contact-item"><i class="fas fa-map-marker-alt"></i> القاهرة - مصر</div><div class="contact-item"><i class="fas fa-phone-alt"></i><a href="tel:+201044391177" class="footer-links">+20 104 439 1177</a></div><div class="contact-item"><i class="fas fa-envelope"></i><a href="mailto:info@takalief.com" class="footer-links">info@takalief.com</a></div></div>
+                <div class="col-md-4 mb-4"><h5 style="color: #52b788;"><i class="fas fa-share-alt me-2"></i>تابعنا على</h5><div class="text-center"><a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a><a href="#" class="social-icon"><i class="fab fa-twitter"></i></a><a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a><a href="#" class="social-icon"><i class="fab fa-instagram"></i></a></div></div>
+            </div>
+            <hr>
+            <div class="row mt-3"><div class="col-md-6 text-md-start text-center"><p class="mb-0" style="color: #e4f2e4;"><i class="fas fa-copyright me-2" style="color: #52b788;"></i>2026 تكاليف - جميع الحقوق محفوظة</p></div></div>
+        </div>
+    </footer>
+
+    <div id="pdf-export-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let selectedCurrency = 'EGP';
+        let yearCount = 5;
+        
+        const currencySymbols = { 'EGP': 'جنيه', 'SAR': 'ريال', 'AED': 'درهم', 'USD': 'دولار' };
+        const currencyNames = { 'EGP': 'جنيه مصري', 'SAR': 'ريال سعودي', 'AED': 'درهم إماراتي', 'USD': 'دولار أمريكي' };
+        
+        document.getElementById('currencySelect').addEventListener('change', function() {
+            selectedCurrency = this.value;
+            document.getElementById('currencyDisplay').innerHTML = '<i class="fas fa-money-bill-wave me-2"></i>العملة: ' + currencyNames[selectedCurrency];
+            updateCurrencySymbols();
+        });
+        
+        function updateCurrencySymbols() {
+            const symbol = currencySymbols[selectedCurrency];
+            document.querySelectorAll('.currency-symbol').forEach(function(el) {
+                el.textContent = symbol;
+            });
+        }
+        
+        function calculateYearTotals(yearId) {
+            var currentAssets = parseFloat(document.getElementById('currentAssets' + yearId).value) || 0;
+            var fixedAssets = parseFloat(document.getElementById('fixedAssets' + yearId).value) || 0;
+            var intangibleAssets = parseFloat(document.getElementById('intangibleAssets' + yearId).value) || 0;
+            document.getElementById('totalAssets' + yearId).value = (currentAssets + fixedAssets + intangibleAssets).toLocaleString();
+            
+            var currentLiabilities = parseFloat(document.getElementById('currentLiabilities' + yearId).value) || 0;
+            var longTermLiabilities = parseFloat(document.getElementById('longTermLiabilities' + yearId).value) || 0;
+            var equity = parseFloat(document.getElementById('equity' + yearId).value) || 0;
+            document.getElementById('totalLiabilitiesEquity' + yearId).value = (currentLiabilities + longTermLiabilities + equity).toLocaleString();
+        }
+        
+        function addYear() {
+            yearCount++;
+            var container = document.getElementById('balanceSheetsContainer');
+            var newYear = document.createElement('div');
+            newYear.className = 'year-item';
+            newYear.id = 'year-' + yearCount;
+            newYear.innerHTML = `
+                <div class="row mb-2"><div class="col-md-3"><div class="input-group"><input type="text" class="form-control" placeholder="السنة" id="yearName${yearCount}" value="${2025 - (yearCount - 1)}"><span class="input-group-text bg-light">م</span></div></div><div class="col-md-9"><button class="btn btn-danger btn-sm float-start" onclick="removeYear(${yearCount})"><i class="fas fa-trash"></i> حذف</button></div></div>
+                <div class="row"><div class="col-md-6"><label class="form-label">الأصول</label>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الأصول المتداولة</span><input type="text" class="form-control" placeholder="القيمة" id="currentAssets${yearCount}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الأصول الثابتة</span><input type="text" class="form-control" placeholder="القيمة" id="fixedAssets${yearCount}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الأصول غير الملموسة</span><input type="text" class="form-control" placeholder="القيمة" id="intangibleAssets${yearCount}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;"><strong>إجمالي الأصول</strong></span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="totalAssets${yearCount}" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div></div>
+                <div class="col-md-6"><label class="form-label">الخصوم وحقوق الملكية</label>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الخصوم المتداولة</span><input type="text" class="form-control" placeholder="القيمة" id="currentLiabilities${yearCount}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الخصوم طويلة الأجل</span><input type="text" class="form-control" placeholder="القيمة" id="longTermLiabilities${yearCount}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">حقوق الملكية</span><input type="text" class="form-control" placeholder="القيمة" id="equity${yearCount}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;"><strong>إجمالي الخصوم وحقوق الملكية</strong></span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="totalLiabilitiesEquity${yearCount}" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div></div></div>
+            `;
+            container.appendChild(newYear);
+            addCalculationListeners(yearCount);
+            updateIncomeAndCashflowSections();
+        }
+        
+        function removeYear(id) {
+            if (yearCount > 1) {
+                var element = document.getElementById('year-' + id);
+                if (element) element.remove();
+                updateIncomeAndCashflowSections();
+            } else {
+                alert("لا يمكن حذف السنة الوحيدة المتبقية");
+            }
+        }
+        
+        function addCalculationListeners(yearId) {
+            var fields = ['currentAssets' + yearId, 'fixedAssets' + yearId, 'intangibleAssets' + yearId, 'currentLiabilities' + yearId, 'longTermLiabilities' + yearId, 'equity' + yearId];
+            for (var f = 0; f < fields.length; f++) {
+                var element = document.getElementById(fields[f]);
+                if (element) {
+                    element.addEventListener('input', (function(yid) { return function() { calculateYearTotals(yid); }; })(yearId));
+                }
+            }
+        }
+        
+        function updateIncomeAndCashflowSections() {
+            var incomeContainer = document.getElementById('incomeStatementsContainer');
+            var cashflowContainer = document.getElementById('cashflowsContainer');
+            var incomeHtml = '', cashflowHtml = '';
+            
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                
+                incomeHtml += '<div class="year-item"><div class="row mb-2"><div class="col-md-12"><h6 style="color: #1e4a3b;">' + yearName + '</h6></div></div>' +
+                '<div class="row"><div class="col-md-6"><div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">الإيرادات (المبيعات)</span><input type="text" class="form-control" placeholder="القيمة" id="revenue' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div>' +
+                '<div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">تكلفة المبيعات</span><input type="text" class="form-control" placeholder="القيمة" id="costOfSales' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div>' +
+                '<div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">مجمل الربح</span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="grossProfit' + i + '" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div>' +
+                '<div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">المصروفات التشغيلية</span><input type="text" class="form-control" placeholder="القيمة" id="operatingExpenses' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div>' +
+                '<div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">صافي الربح التشغيلي</span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="operatingProfit' + i + '" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div></div>' +
+                '<div class="col-md-6"><div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">المصروفات التمويلية</span><input type="text" class="form-control" placeholder="القيمة" id="financeCost' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div>' +
+                '<div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">صافي الربح (قبل الضريبة)</span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="netProfitBeforeTax' + i + '" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div>' +
+                '<div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 180px;">صافي الربح (بعد الضريبة)</span><input type="text" class="form-control" placeholder="القيمة" id="netProfitAfterTax' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div></div></div></div>';
+                
+                cashflowHtml += '<div class="year-item"><div class="row mb-2"><div class="col-md-12"><h6 style="color: #1e4a3b;">' + yearName + '</h6></div></div>' +
+                '<div class="row"><div class="col-md-4"><div class="input-group mb-2"><span class="input-group-text bg-light">التدفق من الأنشطة التشغيلية</span><input type="text" class="form-control" placeholder="القيمة" id="operatingCashflow' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div></div>' +
+                '<div class="col-md-4"><div class="input-group mb-2"><span class="input-group-text bg-light">التدفق من الأنشطة الاستثمارية</span><input type="text" class="form-control" placeholder="القيمة" id="investingCashflow' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div></div>' +
+                '<div class="col-md-4"><div class="input-group mb-2"><span class="input-group-text bg-light">التدفق من الأنشطة التمويلية</span><input type="text" class="form-control" placeholder="القيمة" id="financingCashflow' + i + '"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div></div></div>' +
+                '<div class="row"><div class="col-md-12"><div class="input-group mb-2"><span class="input-group-text bg-light">صافي التدفق النقدي</span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="netCashflow' + i + '" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">' + currencySymbols[selectedCurrency] + '</span></div></div></div></div>';
+            }
+            
+            incomeContainer.innerHTML = incomeHtml;
+            cashflowContainer.innerHTML = cashflowHtml;
+            
+            for (var i = 1; i <= yearCount; i++) {
+                (function(idx) {
+                    var revenueElem = document.getElementById('revenue' + idx);
+                    var costOfSalesElem = document.getElementById('costOfSales' + idx);
+                    var grossProfitElem = document.getElementById('grossProfit' + idx);
+                    var operatingExpensesElem = document.getElementById('operatingExpenses' + idx);
+                    var operatingProfitElem = document.getElementById('operatingProfit' + idx);
+                    var financeCostElem = document.getElementById('financeCost' + idx);
+                    var netProfitBeforeTaxElem = document.getElementById('netProfitBeforeTax' + idx);
+                    
+                    var updateGrossProfit = function() {
+                        var revenue = parseFloat(revenueElem ? revenueElem.value : 0) || 0;
+                        var costOfSales = parseFloat(costOfSalesElem ? costOfSalesElem.value : 0) || 0;
+                        if (grossProfitElem) grossProfitElem.value = (revenue - costOfSales).toLocaleString();
+                        updateOperatingProfit();
+                    };
+                    var updateOperatingProfit = function() {
+                        var grossProfit = parseFloat(grossProfitElem ? grossProfitElem.value.replace(/,/g, '') : 0) || 0;
+                        var operatingExpenses = parseFloat(operatingExpensesElem ? operatingExpensesElem.value : 0) || 0;
+                        if (operatingProfitElem) operatingProfitElem.value = (grossProfit - operatingExpenses).toLocaleString();
+                        updateNetProfit();
+                    };
+                    var updateNetProfit = function() {
+                        var operatingProfit = parseFloat(operatingProfitElem ? operatingProfitElem.value.replace(/,/g, '') : 0) || 0;
+                        var financeCost = parseFloat(financeCostElem ? financeCostElem.value : 0) || 0;
+                        if (netProfitBeforeTaxElem) netProfitBeforeTaxElem.value = (operatingProfit - financeCost).toLocaleString();
+                    };
+                    
+                    if (revenueElem) revenueElem.addEventListener('input', updateGrossProfit);
+                    if (costOfSalesElem) costOfSalesElem.addEventListener('input', updateGrossProfit);
+                    if (operatingExpensesElem) operatingExpensesElem.addEventListener('input', updateOperatingProfit);
+                    if (financeCostElem) financeCostElem.addEventListener('input', updateNetProfit);
+                    
+                    var operatingElem = document.getElementById('operatingCashflow' + idx);
+                    var investingElem = document.getElementById('investingCashflow' + idx);
+                    var financingElem = document.getElementById('financingCashflow' + idx);
+                    var netCashflowElem = document.getElementById('netCashflow' + idx);
+                    var updateNetCashflow = function() {
+                        var operating = parseFloat(operatingElem ? operatingElem.value : 0) || 0;
+                        var investing = parseFloat(investingElem ? investingElem.value : 0) || 0;
+                        var financing = parseFloat(financingElem ? financingElem.value : 0) || 0;
+                        if (netCashflowElem) netCashflowElem.value = (operating + investing + financing).toLocaleString();
+                    };
+                    if (operatingElem) operatingElem.addEventListener('input', updateNetCashflow);
+                    if (investingElem) investingElem.addEventListener('input', updateNetCashflow);
+                    if (financingElem) financingElem.addEventListener('input', updateNetCashflow);
+                })(i);
+            }
+        }
+        
+        function getFieldValue(id, defaultValue) {
+            if (defaultValue === undefined) defaultValue = '—';
+            var element = document.getElementById(id);
+            return element && element.value.trim() !== '' ? element.value.trim() : defaultValue;
+        }
+        
+        function getSelectText(id, defaultValue) {
+            if (defaultValue === undefined) defaultValue = '—';
+            var select = document.getElementById(id);
+            if (select && select.options[select.selectedIndex] && select.options[select.selectedIndex].value !== '') {
+                return select.options[select.selectedIndex].text;
+            }
+            return defaultValue;
+        }
+        
+        function getBalanceSheetsList() {
+            var html = '';
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                html += '<div class="preview-item"><span class="preview-label"><strong>' + yearName + '</strong></span><span class="preview-value">' +
+                    'الأصول المتداولة: ' + getFieldValue('currentAssets' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'الأصول الثابتة: ' + getFieldValue('fixedAssets' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'الأصول غير الملموسة: ' + getFieldValue('intangibleAssets' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    '<strong>إجمالي الأصول: ' + getFieldValue('totalAssets' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '</strong><br>' +
+                    'الخصوم المتداولة: ' + getFieldValue('currentLiabilities' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'الخصوم طويلة الأجل: ' + getFieldValue('longTermLiabilities' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'حقوق الملكية: ' + getFieldValue('equity' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '</span></div>';
+            }
+            return html;
+        }
+        
+        function getIncomeStatementsList() {
+            var html = '';
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                html += '<div class="preview-item"><span class="preview-label"><strong>' + yearName + '</strong></span><span class="preview-value">' +
+                    'الإيرادات: ' + getFieldValue('revenue' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'تكلفة المبيعات: ' + getFieldValue('costOfSales' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'مجمل الربح: ' + getFieldValue('grossProfit' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'المصروفات التشغيلية: ' + getFieldValue('operatingExpenses' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'صافي الربح التشغيلي: ' + getFieldValue('operatingProfit' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'المصروفات التمويلية: ' + getFieldValue('financeCost' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    '<strong>صافي الربح بعد الضريبة: ' + getFieldValue('netProfitAfterTax' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '</strong></span></div>';
+            }
+            return html;
+        }
+        
+        function getCashflowsList() {
+            var html = '';
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                html += '<div class="preview-item"><span class="preview-label"><strong>' + yearName + '</strong></span><span class="preview-value">' +
+                    'التشغيلية: ' + getFieldValue('operatingCashflow' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'الاستثمارية: ' + getFieldValue('investingCashflow' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    'التمويلية: ' + getFieldValue('financingCashflow' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '<br>' +
+                    '<strong>صافي التدفق: ' + getFieldValue('netCashflow' + i, '0') + ' ' + currencySymbols[selectedCurrency] + '</strong></span></div>';
+            }
+            return html;
+        }
+        
+        function refreshPreview() {
+            var previewHtml = `
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-building me-2"></i>بيانات الشركة</h4>
+                <div class="preview-item"><span class="preview-label">اسم الشركة</span><span class="preview-value">${getFieldValue('companyName')}</span></div>
+                <div class="preview-item"><span class="preview-label">النشاط الرئيسي</span><span class="preview-value">${getFieldValue('businessActivity')}</span></div>
+                <div class="preview-item"><span class="preview-label">السجل التجاري</span><span class="preview-value">${getFieldValue('commercialRegister')}</span></div>
+                <div class="preview-item"><span class="preview-label">جهة الاتصال</span><span class="preview-value">${getFieldValue('contactPerson')}</span></div>
+                <div class="preview-item"><span class="preview-label">رقم الهاتف</span><span class="preview-value">${getFieldValue('clientPhone')}</span></div>
+                <div class="preview-item"><span class="preview-label">البريد الإلكتروني</span><span class="preview-value">${getFieldValue('clientEmail')}</span></div>
+                <div class="preview-item"><span class="preview-label">العملة</span><span class="preview-value">${currencyNames[selectedCurrency]}</span></div>
+                <div class="preview-item"><span class="preview-label">آخر سنة مالية</span><span class="preview-value">${getFieldValue('lastFiscalYear')}</span></div>
+                <div class="preview-item"><span class="preview-label">عدد الموظفين</span><span class="preview-value">${getFieldValue('employeeCount')}</span></div>
+                <div class="preview-item"><span class="preview-label">عدد الفروع</span><span class="preview-value">${getFieldValue('branchCount')}</span></div></div>
+                
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-balance-scale me-2"></i>الميزانية العمومية</h4>${getBalanceSheetsList()}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i>قائمة الدخل</h4>${getIncomeStatementsList()}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-money-bill-wave me-2"></i>قائمة التدفقات النقدية</h4>${getCashflowsList()}</div>
+                <div class="preview-card"><h4 style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i>معلومات إضافية</h4><div class="preview-item"><span class="preview-label">معلومات إضافية</span><span class="preview-value">${getFieldValue('additionalInfo')}</span></div></div>
+                <div class="preview-card text-center"><hr><p style="color: #1e4a3b; font-weight: 600;"><i class="fas fa-check-circle me-2"></i>تم تعبئة استبيان القوائم المالية بنجاح</p><p class="text-muted small">تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</p></div>
+            `;
+            document.getElementById('previewContent').innerHTML = previewHtml;
+        }
+        
+        function resetForm() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) {
+                location.reload();
+            }
+        }
+        
+        function exportToExcel() {
+            var companyName = getFieldValue('companyName', 'شركة');
+            var excelData = [
+                ['استبيان القوائم المالية - تكاليف'], ['تاريخ التقرير', new Date().toLocaleDateString('ar-EG')], ['اسم الشركة', companyName], ['العملة', currencyNames[selectedCurrency]], [],
+                ['1. بيانات الشركة'], ['اسم الشركة', getFieldValue('companyName')], ['النشاط الرئيسي', getFieldValue('businessActivity')], ['السجل التجاري', getFieldValue('commercialRegister')], ['جهة الاتصال', getFieldValue('contactPerson')], ['رقم الهاتف', getFieldValue('clientPhone')], ['البريد الإلكتروني', getFieldValue('clientEmail')], ['آخر سنة مالية', getFieldValue('lastFiscalYear')], ['عدد الموظفين', getFieldValue('employeeCount')], ['عدد الفروع', getFieldValue('branchCount')], [],
+                ['2. الميزانية العمومية'], ['السنة', 'الأصول المتداولة', 'الأصول الثابتة', 'الأصول غير الملموسة', 'إجمالي الأصول', 'الخصوم المتداولة', 'الخصوم طويلة الأجل', 'حقوق الملكية']
+            ];
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('currentAssets' + i, '0'), getFieldValue('fixedAssets' + i, '0'), getFieldValue('intangibleAssets' + i, '0'), getFieldValue('totalAssets' + i, '0'), getFieldValue('currentLiabilities' + i, '0'), getFieldValue('longTermLiabilities' + i, '0'), getFieldValue('equity' + i, '0')]);
+            }
+            excelData.push([], ['3. قائمة الدخل'], ['السنة', 'الإيرادات', 'تكلفة المبيعات', 'مجمل الربح', 'المصروفات التشغيلية', 'صافي الربح التشغيلي', 'المصروفات التمويلية', 'صافي الربح بعد الضريبة']);
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('revenue' + i, '0'), getFieldValue('costOfSales' + i, '0'), getFieldValue('grossProfit' + i, '0'), getFieldValue('operatingExpenses' + i, '0'), getFieldValue('operatingProfit' + i, '0'), getFieldValue('financeCost' + i, '0'), getFieldValue('netProfitAfterTax' + i, '0')]);
+            }
+            excelData.push([], ['4. قائمة التدفقات النقدية'], ['السنة', 'التشغيلية', 'الاستثمارية', 'التمويلية', 'صافي التدفق']);
+            for (var i = 1; i <= yearCount; i++) {
+                var yearNameElem = document.getElementById('yearName' + i);
+                var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                excelData.push([yearName, getFieldValue('operatingCashflow' + i, '0'), getFieldValue('investingCashflow' + i, '0'), getFieldValue('financingCashflow' + i, '0'), getFieldValue('netCashflow' + i, '0')]);
+            }
+            excelData.push([], ['5. معلومات إضافية'], ['معلومات إضافية', getFieldValue('additionalInfo')], [], ['للتواصل: info@takalief.com | +20 104 439 1177'], ['www.takalief.com']);
+            
+            var wb = XLSX.utils.book_new();
+            var ws = XLSX.utils.aoa_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, ws, 'القوائم المالية');
+            XLSX.writeFile(wb, 'Financial_Statements_' + companyName.replace(/\s/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
+            alert('تم تصدير استبيان Excel بنجاح!');
+        }
+        
+        async function exportToPDF(event) {
+            try {
+                var exportBtn = event.target;
+                var originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري إعداد التقرير...';
+                exportBtn.disabled = true;
+                
+                var pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '1';
+                pdfContainer.style.position = 'absolute';
+                pdfContainer.style.top = '0';
+                pdfContainer.style.left = '0';
+                pdfContainer.style.zIndex = '9999';
+                
+                var companyName = getFieldValue('companyName', 'غير محدد');
+                var clientName = getFieldValue('contactPerson', 'غير محدد');
+                var currentDate = new Date().toLocaleDateString('ar-EG');
+                
+                var balanceHtml = '', incomeHtml = '', cashflowHtml = '';
+                for (var i = 1; i <= yearCount; i++) {
+                    var yearNameElem = document.getElementById('yearName' + i);
+                    var yearName = yearNameElem ? yearNameElem.value : 'سنة ' + i;
+                    balanceHtml += '<tr><td>' + yearName + '</td><td>' + getFieldValue('currentAssets' + i, '0') + '</td><td>' + getFieldValue('fixedAssets' + i, '0') + '</td><td>' + getFieldValue('intangibleAssets' + i, '0') + '</td><td><strong>' + getFieldValue('totalAssets' + i, '0') + '</strong></td><td>' + getFieldValue('currentLiabilities' + i, '0') + '</td><td>' + getFieldValue('longTermLiabilities' + i, '0') + '</td><td>' + getFieldValue('equity' + i, '0') + '</td></tr>';
+                    incomeHtml += '<tr><td>' + yearName + '</td><td>' + getFieldValue('revenue' + i, '0') + '</td><td>' + getFieldValue('costOfSales' + i, '0') + '</td><td>' + getFieldValue('grossProfit' + i, '0') + '</td><td>' + getFieldValue('operatingExpenses' + i, '0') + '</td><td>' + getFieldValue('operatingProfit' + i, '0') + '</td><td>' + getFieldValue('financeCost' + i, '0') + '</td><td><strong>' + getFieldValue('netProfitAfterTax' + i, '0') + '</strong></td></tr>';
+                    cashflowHtml += '<tr><td>' + yearName + '</td><td>' + getFieldValue('operatingCashflow' + i, '0') + '</td><td>' + getFieldValue('investingCashflow' + i, '0') + '</td><td>' + getFieldValue('financingCashflow' + i, '0') + '</td><td><strong>' + getFieldValue('netCashflow' + i, '0') + '</strong></td></tr>';
+                }
+                
+                var pdfWrapper = document.createElement('div');
+                pdfWrapper.className = 'pdf-wrapper';
+                pdfWrapper.innerHTML = `
+                    <div class="pdf-cover">
+                        <h1>القوائم المالية</h1>
+                        <h3>Financial Statements Questionnaire</h3>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px; border: 2px solid #52b788;">
+                            <p><i class="fas fa-building me-2"></i>الشركة: ${companyName}</p>
+                            <p><i class="fas fa-user me-2"></i>جهة الاتصال: ${clientName}</p>
+                            <p><i class="fas fa-money-bill-wave me-2"></i>العملة: ${currencyNames[selectedCurrency]}</p>
+                            <p><i class="fas fa-calendar me-2"></i>تاريخ التقرير: ${currentDate}</p>
+                        </div>
+                    </div>
+                    <div style="page-break-before: always;">
+                        <h2 class="pdf-section-title">بيانات الشركة</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                        <tr><td><strong>اسم الشركة</strong></td><td>${getFieldValue('companyName')}</td></tr>
+                        <tr><td><strong>النشاط الرئيسي</strong></td><td>${getFieldValue('businessActivity')}</td></tr>
+                        <tr><td><strong>السجل التجاري</strong></td><td>${getFieldValue('commercialRegister')}</td></tr>
+                        <tr><td><strong>جهة الاتصال</strong></td><td>${getFieldValue('contactPerson')}</td></tr>
+                        <tr><td><strong>رقم الهاتف</strong></td><td>${getFieldValue('clientPhone')}</td></tr>
+                        <tr><td><strong>البريد الإلكتروني</strong></td><td>${getFieldValue('clientEmail')}</td></tr>
+                        <tr><td><strong>آخر سنة مالية</strong></td><td>${getFieldValue('lastFiscalYear')}</td></tr>
+                        <tr><td><strong>عدد الموظفين</strong></td><td>${getFieldValue('employeeCount')}</td></tr>
+                        <tr><td><strong>عدد الفروع</strong></td><td>${getFieldValue('branchCount')}</td></tr></table>
+                        
+                        <h2 class="pdf-section-title">الميزانية العمومية</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>الأصول المتداولة</th><th>الأصول الثابتة</th><th>الأصول غير الملموسة</th><th>إجمالي الأصول</th><th>الخصوم المتداولة</th><th>الخصوم طويلة الأجل</th><th>حقوق الملكية</th></tr>${balanceHtml}</table>
+                        
+                        <h2 class="pdf-section-title">قائمة الدخل</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>الإيرادات</th><th>تكلفة المبيعات</th><th>مجمل الربح</th><th>المصروفات التشغيلية</th><th>صافي الربح التشغيلي</th><th>المصروفات التمويلية</th><th>صافي الربح بعد الضريبة</th></tr>${incomeHtml}</table>
+                        
+                        <h2 class="pdf-section-title">قائمة التدفقات النقدية</h2>
+                        <table class="pdf-table"><tr><th>السنة</th><th>التشغيلية</th><th>الاستثمارية</th><th>التمويلية</th><th>صافي التدفق</th></tr>${cashflowHtml}</table>
+                        
+                        <h2 class="pdf-section-title">معلومات إضافية</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                        <tr><td><strong>معلومات إضافية</strong></td><td>${getFieldValue('additionalInfo')}</td></tr></table>
+                    </div>
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <div class="pdf-footer">
+                            <div class="company" style="font-size: 20px; font-weight: 700; color: #52b788;">تكاليف - حلول أعمال ذكية</div>
+                            <div>القاهرة - مصر | +20 104 439 1177 | info@takalief.com</div>
+                            <hr style="width: 150px; margin: 15px auto;">
+                            <p>تم تعبئة هذا الاستبيان لتقييم الصحة المالية للشركة</p>
+                            <p>تاريخ الإصدار: ${currentDate}</p>
+                            <p style="margin-top: 20px;">توقيع العميل: _________________________</p>
+                            <p>جميع الحقوق محفوظة © 2026</p>
+                        </div>
+                    </div>
+                `;
+                
+                pdfContainer.appendChild(pdfWrapper);
+                await new Promise(function(resolve) { setTimeout(resolve, 1500); });
+                
+                var canvas = await html2canvas(pdfContainer, { scale: 2, backgroundColor: '#ffffff', logging: false });
+                var imgData = canvas.toDataURL('image/png');
+                var imgWidth = 210;
+                var pageHeight = 297;
+                var imgHeight = (canvas.height * imgWidth) / canvas.width;
+                var heightLeft = imgHeight;
+                var position = 0;
+                
+                var pdf = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                heightLeft -= pageHeight;
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save('Financial_Statements_' + companyName.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf');
+                
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+                alert('تم تصدير استبيان PDF بنجاح!');
+            } catch (error) {
+                alert('حدث خطأ: ' + error.message);
+                var exportBtn = event.target;
+                exportBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)';
+                exportBtn.disabled = false;
+            }
+        }
+        
+        function createYearInputs() {
+            var container = document.getElementById('balanceSheetsContainer');
+            container.innerHTML = '';
+            for (var i = 1; i <= 5; i++) {
+                var yearValue = 2026 - i;
+                var yearDiv = document.createElement('div');
+                yearDiv.className = 'year-item';
+                yearDiv.innerHTML = `
+                    <div class="row mb-2"><div class="col-md-3"><div class="input-group"><input type="text" class="form-control" placeholder="السنة" id="yearName${i}" value="${yearValue}"><span class="input-group-text bg-light">م</span></div></div><div class="col-md-9"><button class="btn btn-danger btn-sm float-start" onclick="removeYear(${i})" style="display:none;"><i class="fas fa-trash"></i> حذف</button></div></div>
+                    <div class="row"><div class="col-md-6"><label class="form-label">الأصول</label>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الأصول المتداولة</span><input type="text" class="form-control" placeholder="القيمة" id="currentAssets${i}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الأصول الثابتة</span><input type="text" class="form-control" placeholder="القيمة" id="fixedAssets${i}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الأصول غير الملموسة</span><input type="text" class="form-control" placeholder="القيمة" id="intangibleAssets${i}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;"><strong>إجمالي الأصول</strong></span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="totalAssets${i}" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div></div>
+                    <div class="col-md-6"><label class="form-label">الخصوم وحقوق الملكية</label>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الخصوم المتداولة</span><input type="text" class="form-control" placeholder="القيمة" id="currentLiabilities${i}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">الخصوم طويلة الأجل</span><input type="text" class="form-control" placeholder="القيمة" id="longTermLiabilities${i}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;">حقوق الملكية</span><input type="text" class="form-control" placeholder="القيمة" id="equity${i}"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div>
+                    <div class="input-group mb-2"><span class="input-group-text bg-light" style="width: 140px;"><strong>إجمالي الخصوم وحقوق الملكية</strong></span><input type="text" class="form-control" placeholder="سيتم حسابه تلقائياً" id="totalLiabilitiesEquity${i}" readonly style="background:#f0f0f0;"><span class="input-group-text bg-light currency-symbol">${currencySymbols[selectedCurrency]}</span></div></div></div>
+                `;
+                container.appendChild(yearDiv);
+                addCalculationListeners(i);
+            }
+        }
+        
+        window.onload = function() {
+            updateCurrencySymbols();
+            createYearInputs();
+            updateIncomeAndCashflowSections();
+            refreshPreview();
+        };
+    </script>
+</body>
+</html>
